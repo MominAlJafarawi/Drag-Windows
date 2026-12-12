@@ -1,0 +1,7 @@
+body{display:flex;flex-direction:column;padding:18px;gap:12px}
+h1{font-size:19px}
+form{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600}
+label.toggle{flex-direction:row;align-items:center;gap:10px}
+.file{display:flex;gap:8px}
+.actions{display:flex;gap:10px;justify-content:flex-end}

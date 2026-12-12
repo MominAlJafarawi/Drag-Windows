@@ -1,0 +1,10 @@
+body{display:flex;flex-direction:column;padding:10px;gap:8px}
+.list{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:8px;padding:8px;background:var(--raised);border-radius:8px;cursor:grab}
+.item:hover{outline:1px solid var(--mint)}
+.item button{padding:0 7px}
+.empty{margin:auto;text-align:center;font-size:17px;color:var(--muted);padding:20px}
+body.over .list{outline:2px dashed var(--mint);border-radius:8px}
+.grip{justify-content:center;border:1px dashed var(--line);border-radius:8px;padding:9px;cursor:grab;font-weight:700}
+.tools{display:flex;gap:6px}
+.tools button{flex:1;padding:5px}

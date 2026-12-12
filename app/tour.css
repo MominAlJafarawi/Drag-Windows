@@ -1,0 +1,34 @@
+body{display:flex;flex-direction:column;padding:22px 26px;gap:16px}
+.dots{display:flex;gap:6px}
+.dots i{height:5px;flex:1;border-radius:3px;background:var(--raised);transition:background .2s}
+.dots i.on{background:var(--mint)}
+h1{font-size:30px;line-height:1.2}
+.lines{font-size:18px;display:flex;flex-direction:column;gap:8px;list-style:none}
+.lines li{display:flex;gap:10px;align-items:center}
+.stage{flex:1;min-height:0;position:relative;background:#101113;border:1px solid var(--line);border-radius:14px;overflow:hidden;direction:ltr}
+.nav{display:flex;gap:10px}
+.nav .grow{flex:1}
+.nav button{font-size:16px;padding:9px 20px}
+kbd{font:700 16px "Segoe UI",sans-serif;background:var(--cream);color:var(--ink);border-radius:7px;padding:2px 12px;box-shadow:0 3px 0 #9d988e;display:inline-block}
+.keys{display:flex;flex-direction:column;gap:12px;justify-content:center;height:100%;padding:0 26px;direction:rtl;font-size:18px}
+.keys kbd{min-width:84px;text-align:center}
+.done{font-size:19px;font-weight:700;color:var(--mint);display:flex;gap:8px;align-items:center}
+/* the little film: a file is dragged, a key goes down, the wheel opens, the file drops on a tool */
+.film-file{position:absolute;width:58px;height:70px;background:var(--cream);border-radius:8px;left:40px;top:calc(100% - 100px);animation:fly 4.5s ease-in-out infinite;z-index:2}
+.film-file::after{content:"";position:absolute;inset:14px 10px 24px;background:var(--mint);border-radius:4px}
+.film-hand{position:absolute;right:-16px;bottom:-20px;font-size:0;width:0;height:0;border-left:16px solid #fff;border-bottom:22px solid transparent;filter:drop-shadow(0 1px 2px #000)}
+.film-wheel{position:absolute;left:50%;top:50%;width:190px;height:190px;margin:-95px;animation:wheel 4.5s ease-out infinite}
+.film-wheel i{position:absolute;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--raised);border:1px solid var(--line)}
+.film-wheel i:first-child{animation:pick 4.5s infinite}
+.film-key{position:absolute;right:20px;bottom:18px;animation:key 4.5s infinite}
+@keyframes fly{0%,8%{transform:translate(0,0)}30%{transform:translate(150px,-80px)}45%{transform:translate(150px,-80px)}68%{transform:translate(182px,-168px) scale(1)}78%,100%{transform:translate(182px,-168px) scale(0)}}
+@keyframes wheel{0%,30%{opacity:0;transform:scale(.6)}38%,80%{opacity:1;transform:scale(1)}88%,100%{opacity:0}}
+@keyframes pick{0%,60%{background:var(--raised)}66%,85%{background:var(--mint)}100%{background:var(--raised)}}
+@keyframes key{0%,26%{transform:translateY(0)}32%,75%{transform:translateY(4px);filter:brightness(.85)}82%,100%{transform:translateY(0)}}
+.tray{position:absolute;right:0;bottom:0;left:0;height:52px;background:var(--raised);display:flex;align-items:center;justify-content:flex-end;gap:14px;padding:0 14px;font-size:13px}
+.tray .logo{width:30px;height:30px;border-radius:8px;outline:3px solid var(--mint);outline-offset:4px;animation:pulse 1.2s infinite alternate}
+.tray .logo img{width:100%;height:100%}
+.arrow{position:absolute;right:92px;bottom:66px;font-size:56px;color:var(--mint);animation:point .8s infinite alternate}
+@keyframes pulse{to{outline-offset:9px}}
+@keyframes point{to{transform:translate(10px,10px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:12s!important}}

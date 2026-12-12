@@ -1,0 +1,18 @@
+body{display:flex;flex-direction:column}
+nav{display:flex;gap:4px;padding:10px;border-bottom:1px solid var(--line)}
+nav button{flex:1;border-color:transparent;background:transparent}
+nav button.on{background:var(--raised);border-color:var(--line);color:var(--mint);font-weight:700}
+main{flex:1;overflow:auto;padding:22px;display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:5px;font-weight:600}
+label.toggle{flex-direction:row;align-items:center;gap:10px}
+h2{font-size:16px}
+.split{display:grid;grid-template-columns:190px 1fr;gap:18px;flex:1}
+.names{display:flex;flex-direction:column;gap:6px}
+.names button{text-align:start}
+.names button.on{border-color:var(--mint);color:var(--mint)}
+.detail{display:flex;flex-direction:column;gap:12px;min-width:0}
+.step{background:var(--raised);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:10px}
+.step button{padding:2px 9px}
+.step input[type=text],.step select{background:var(--ink)}
+.file{display:flex;gap:8px}
+.status b{color:var(--mint)}

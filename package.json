@@ -1,0 +1,61 @@
+{
+  "name": "drag",
+  "productName": "Drag",
+  "version": "1.0.0",
+  "description": "Drag: اسحب ملف واختار الأداة",
+  "author": "Momin Jafarawi",
+  "copyright": "© 2026 Momin Jafarawi",
+  "main": "main.js",
+  "scripts": { "start": "electron .", "test": "electron tools/selftest.js" },
+  "dependencies": {
+    "heic-convert": "^2.1.0",
+    "jsqr": "^1.4.0",
+    "mammoth": "^1.13.1",
+    "onnxruntime-node": "^1.31.1",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "sharp": "^0.35.6",
+    "tesseract.js": "^7.0.0",
+    "uiohook-napi": "^1.5.5"
+  },
+  "devDependencies": { "electron": "45.0.0", "electron-builder": "26.15.3" },
+  "build": {
+    "appId": "com.momen.drag.win",
+    "productName": "Drag",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": [
+      "main.js", "preload.js", "app/**/*", "src/**/*", "package.json",
+      "!node_modules/onnxruntime-node/bin/napi-v*/{darwin,linux}/**",
+      "!node_modules/onnxruntime-node/bin/napi-v*/win32/arm64/**",
+      "!node_modules/uiohook-napi/prebuilds/{darwin,linux}-*/**",
+      "!node_modules/uiohook-napi/prebuilds/win32-{arm64,ia32}/**",
+      "!node_modules/@napi-rs/**"
+    ],
+    "asarUnpack": ["node_modules/sharp/**", "node_modules/@img/**", "node_modules/onnxruntime-node/**", "node_modules/uiohook-napi/**"],
+    "npmRebuild": false,
+    "extraResources": [
+      { "from": "stage/bin", "to": "bin" },
+      { "from": "stage/models", "to": "models" },
+      { "from": "stage/tessdata", "to": "tessdata" }
+    ],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "extraFiles": [{ "from": "stage/vcrt64", "to": "." }]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Drag",
+      "runAfterFinish": true,
+      "include": "build/installer.nsh",
+      "artifactName": "Drag-Setup-${version}.${ext}",
+      "installerLanguages": ["ar_SA", "en_US"],
+      "language": "1025"
+    },
+    "mac": { "target": "dir", "identity": null }
+  }
+}

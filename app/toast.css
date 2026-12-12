@@ -1,0 +1,10 @@
+body{border:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+h1{font-size:15px}
+.files{font-size:13px}
+.files div{cursor:pointer}
+.files div:hover{color:var(--mint)}
+.note{color:var(--muted);font-size:13px;max-height:44px;overflow:hidden}
+.actions{display:flex;gap:8px;margin-top:auto}
+.bar{height:4px;border-radius:2px;background:var(--raised);overflow:hidden}
+.bar i{display:block;width:35%;height:100%;background:var(--mint);animation:slide 1.1s ease-in-out infinite alternate}
+@keyframes slide{to{margin-inline-start:65%}}

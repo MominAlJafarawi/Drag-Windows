@@ -16,3 +16,5 @@ h2{font-size:16px}
 .step input[type=text],.step select{background:var(--ink)}
 .file{display:flex;gap:8px}
 .status b{color:var(--mint)}
+h2.big{font-size:22px}
+.notes{white-space:pre-wrap;background:var(--raised);border-radius:10px;padding:12px;max-height:200px;overflow:auto;flex-shrink:0}

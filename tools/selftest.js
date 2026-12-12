@@ -256,6 +256,23 @@ async function main() {
     if (run([[0, 0, 0], [20, 0, 100], [200, 0, 900]])) return 'left the centre: should stay';
     return null;
   });
+  await test('update: only newer, own-repository, checksummed installers', async () => {
+    const update = require('../src/core/update');
+    const body = Buffer.from('installer');
+    const sha = require('crypto').createHash('sha256').update(body).digest('hex');
+    const release = (link, digest) => ({ tag_name: 'v9.1.0', assets: [{ name: 'Drag-Setup-9.1.0.exe', browser_download_url: link, digest, size: body.length }] });
+    const good = `https://github.com/${update.REPO}/releases/download/v9.1.0/Drag-Setup-9.1.0.exe`;
+    const answer = async () => ({ ok: true, json: async () => release(good, 'sha256:' + sha), body: [body] });
+    if (!update.newer('1.10.0', '1.9.0') || update.newer('1.1.0', '1.1.0')) return 'order';
+    if (update.parse(release('https://example.com/Drag-Setup-9.1.0.exe', 'sha256:' + sha))) return 'foreign link accepted';
+    if (update.parse(release(good, ''))) return 'no checksum accepted';
+    if (await update.check('9.1.0', answer)) return 'same version offered';
+    const found = await update.check('1.0.0', answer);
+    const file = await update.download(found, f('update'), () => {}, answer);
+    if (fs.readFileSync(file, 'utf8') !== 'installer') return 'bad file';
+    const damaged = await update.download({ ...found, sha256: '00' }, f('update-bad'), () => {}, answer).catch((e) => e.message);
+    return damaged === 'checksum' && !fs.readdirSync(f('update-bad')).length ? null : 'damaged file kept';
+  });
   await test('original files are unchanged', () => (originals.every(([p, h]) => sum(p) === h) ? null : 'changed'));
 
   await require('../src/tools/vision').lib.stop();

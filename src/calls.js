@@ -133,16 +133,19 @@ module.exports = (app) => {
       tools: recipes.stepTools().map((t) => ({ id: t.id, ar: t.ar, en: t.en, fields: t.fields || [] })),
       model: paths.whisperModel(),
       hookError: app.hookError(),
-      version: require('../package.json').version,
+      version: app.app.getVersion(),
+      update: app.updates(),
     }),
     setSetting: (_e, key, value) => {
-      const allowed = ['language', 'sound', 'reveal', 'startWithWindows', 'namingMode', 'defaultEntity', 'outputPlace'];
+      const allowed = ['language', 'sound', 'reveal', 'startWithWindows', 'namingMode', 'defaultEntity', 'outputPlace', 'autoUpdate'];
       if (!allowed.includes(key)) return;
       settings.set({ [key]: value });
       app.applyLogin();
       app.refreshMenu();
     },
     saveRecipes: (_e, list) => { if (Array.isArray(list)) recipes.save(list); },
+    checkUpdate: () => app.checkUpdate(true),
+    installUpdate: () => app.installUpdate(),
     showTour: () => app.showTour(),
     showSettings: (_e, tab) => app.showSettings(tab),
 

@@ -9,6 +9,22 @@ boot().then(async (context) => {
   const toggle = (key, text) => { const box = el('input', { type: 'checkbox', checked: data.settings[key], onchange: () => set(key, box.checked) }); return el('label.toggle', null, box, el('span', null, text)); };
   const choice = (key, text, options) => { const s = el('select', { onchange: () => set(key, s.value).then(draw) }, options.map(([v, l]) => el('option', { value: v }, l))); s.value = data.settings[key]; return el('label', null, text, s); };
 
+  function updateTab() {
+    const u = data.update;
+    const downloading = u.status === 'downloading';
+    return [
+      u.release ? el('h2.big', null, T(`✨ في تحديث جديد ${u.release.version}`, `✨ Update ${u.release.version} is ready`))
+        : el('h2.big', null, u.status === 'latest' ? T('معك آخر نسخة ✓', 'You have the latest version ✓') : T('نسختك ' + data.version, 'Your version ' + data.version)),
+      u.release?.notes ? el('div.notes', { dir: 'auto' }, u.release.notes) : null,
+      u.release ? el('button.primary', { disabled: downloading, onclick: () => window.drag.call('installUpdate') },
+        downloading ? T(`عم ينزل… ${u.percent}%`, `Downloading… ${u.percent}%`) : T('نزّل وثبّت', 'Download and install')) : null,
+      u.release ? el('div.muted', null, T('بيسكر Drag وبيفتح المثبّت. إعداداتك بتضل.', 'Drag closes and the installer opens. Your settings stay.')) : null,
+      u.error ? el('div.error', null, u.error) : null,
+      el('button', { disabled: u.status === 'checking' || downloading, onclick: () => window.drag.call('checkUpdate') }, u.status === 'checking' ? T('عم يفحص…', 'Checking…') : T('افحص هلأ', 'Check now')),
+      toggle('autoUpdate', T('افحص التحديثات لحالك', 'Check automatically')),
+    ];
+  }
+
   const tabs = {
     general: ['عام', 'General', () => [
       choice('language', 'Language / اللغة', [['ar', 'العربية'], ['en', 'English']]),
@@ -33,6 +49,7 @@ boot().then(async (context) => {
       ];
     }],
     recipes: ['الوصفات', 'Recipes', recipesTab],
+    update: ['التحديثات', 'Updates', updateTab],
   };
 
   const save = () => window.drag.call('saveRecipes', data.recipes);
@@ -69,11 +86,13 @@ boot().then(async (context) => {
   }
 
   function draw() {
-    nav.replaceChildren(...Object.entries(tabs).map(([key, [ar, en]]) => el('button', { className: key === tab ? 'on' : '', onclick: () => { tab = key; draw(); } }, T(ar, en))));
+    nav.replaceChildren(...Object.entries(tabs).map(([key, [ar, en]]) => el('button', { className: key === tab ? 'on' : '', onclick: () => { tab = key; draw(); } }, T(ar, en), key === 'update' && data.update.release ? ' ●' : '')));
     const scroll = main.scrollTop;
     main.replaceChildren(...tabs[tab][2]().filter(Boolean));
     main.scrollTop = scroll;
   }
+  window.drag.on('update', (u) => { data.update = u; draw(); });
+  window.drag.on('tab', (key) => { tab = key; draw(); });
   document.body.append(nav, main);
   draw();
 });

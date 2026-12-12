@@ -5,7 +5,7 @@ const { dataDir } = require('./paths');
 
 const defaults = {
   language: 'ar', sound: true, reveal: false, tourDone: false, startWithWindows: true,
-  namingMode: 'guide', defaultEntity: '', outputPlace: 'beside', lastOptions: {},
+  namingMode: 'guide', defaultEntity: '', outputPlace: 'beside', lastOptions: {}, autoUpdate: true, notifiedVersion: '',
 };
 let data = null;
 

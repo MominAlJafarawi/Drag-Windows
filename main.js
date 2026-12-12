@@ -1,6 +1,7 @@
 // Drag for Windows: tray, the wheel, jobs and all windows.
 const path = require('path');
 const fs = require('fs');
+const { spawn } = require('child_process');
 const { app, BrowserWindow, Tray, Menu, screen, shell, ipcMain, dialog, nativeImage } = require('electron');
 
 if (process.env.DRAG_DATA) app.setPath('userData', path.join(process.env.DRAG_DATA, 'electron'));
@@ -14,6 +15,7 @@ const naming = require('./src/core/naming');
 const { cleanWork, extOf, formatBytes } = require('./src/core/run');
 const { kindOf, standIn } = require('./src/core/kinds');
 const { ghost } = require('./src/core/ghost');
+const update = require('./src/core/update');
 const { T } = settings;
 
 const page = (name) => path.join(__dirname, 'app', name + '.html');
@@ -188,7 +190,11 @@ function addToFloat(files, fresh = false) {
 }
 const floatRows = (files) => files.filter((f) => fs.existsSync(f)).map((f) => ({ path: f, name: path.basename(f), kind: kindOf(f), size: fs.statSync(f).isDirectory() ? '' : formatBytes(fs.statSync(f).size) }));
 
-const showSettings = (tab) => single('settings', { width: 720, height: 640, minWidth: 620, minHeight: 500 }, { tab });
+function showSettings(tab) {
+  const open = windows.settings && !windows.settings.isDestroyed();
+  single('settings', { width: 720, height: 640, minWidth: 620, minHeight: 500 }, { tab });
+  if (open && tab) windows.settings.webContents.send('tab', tab);
+}
 function showTour() {
   const area = screen.getPrimaryDisplay().workArea;
   const win = single('tour', { width: 520, height: 660, x: area.x + area.width - 540, y: area.y + Math.max(20, area.height - 690), resizable: false, maximizable: false, alwaysOnTop: true }, {});
@@ -222,7 +228,9 @@ function chooseFiles(wheel) {
 }
 function refreshMenu() {
   if (!tray) return;
+  const found = updates.release;
   tray.setContextMenu(Menu.buildFromTemplate([
+    ...(found ? [{ label: T(`✨ تحديث جديد ${found.version}`, `✨ New update ${found.version}`), click: () => showSettings('update') }, { type: 'separator' }] : []),
     { label: T('Float جديد', 'New Float'), click: () => addToFloat([], true) },
     { label: T('اشتغل على ملف…', 'Work on a file…'), submenu: [
       { label: T('تحويل', 'Convert'), click: () => chooseFiles('convert') },
@@ -237,6 +245,47 @@ function refreshMenu() {
   ]));
 }
 
+// MARK: updates
+
+const updates = { status: 'idle', release: null, percent: 0, error: '' };
+function updateState(patch) {
+  Object.assign(updates, patch);
+  if (windows.settings && !windows.settings.isDestroyed()) windows.settings.webContents.send('update', updates);
+}
+const busyUpdating = () => updates.status === 'checking' || updates.status === 'downloading';
+
+async function checkUpdate(manual = false) {
+  if (busyUpdating()) return;
+  updateState({ status: 'checking', error: '' });
+  try {
+    const release = await update.check(app.getVersion());
+    updateState({ status: release ? 'available' : 'latest', release });
+    refreshMenu();
+    if (release && settings.get('notifiedVersion') !== release.version) {
+      settings.set({ notifiedVersion: release.version });
+      toast({ title: T(`في تحديث جديد ${release.version}`, `Update ${release.version} is ready`), note: T('اضغط على أيقونة Drag جنب الساعة ← التحديثات', 'Click the Drag icon by the clock → Updates') });
+    }
+  } catch (e) {
+    log('update check failed: ' + e.message);
+    updateState(manual ? { status: 'failed', error: T('ما قدرت أفحص. تأكد من الإنترنت.', 'Could not check. Is the internet on?') } : { status: updates.release ? 'available' : 'idle' });
+  }
+}
+
+async function installUpdate() {
+  if (!updates.release || busyUpdating()) return;
+  updateState({ status: 'downloading', percent: 0, error: '' });
+  try {
+    const file = await update.download(updates.release, path.join(app.getPath('temp'), 'DragUpdate'), (percent) => updateState({ percent }));
+    if (!paths.isWin) return updateState({ status: 'available' });
+    const installer = spawn(file, ['--updated'], { detached: true, stdio: 'ignore' });
+    installer.once('error', (e) => { log('installer failed: ' + e.message); updateState({ status: 'failed', error: e.message }); });
+    installer.once('spawn', () => { installer.unref(); app.quit(); });
+  } catch (e) {
+    log('update download failed: ' + e.message);
+    updateState({ status: 'failed', error: T('ما نزل التحديث. جرّب مرة ثانية.', 'The update did not download. Try again.') });
+  }
+}
+
 function applyLogin() {
   if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: settings.get('startWithWindows'), args: ['--hidden'] });
 }
@@ -247,6 +296,7 @@ const calls = require('./src/calls')({
   app, dialog, shell, screen, nativeImage, settings, registry, recipes, paths, naming, contexts, standIn, icon,
   openWheel, closeWheel, wheelTools, getWheel: () => wheelState, start, execute, report, toast, addToFloat, floatRows,
   showSettings, showTour, practiceFolder, refreshMenu, applyLogin, hookError: () => hookError,
+  updates: () => updates, checkUpdate, installUpdate,
 });
 ipcMain.handle('call', (event, name, ...args) => {
   if (!calls[name]) return null;
@@ -279,5 +329,8 @@ app.whenReady().then(async () => {
   }
   if (process.env.DRAG_SHOW) return require('./tools/debugshow')({ execute, registry, openWheel, showSettings, showTour, addToFloat, start, toast, contexts, WHEEL, wheelWin: () => wheelWin });
   if (!settings.get('tourDone')) showTour();
+  const auto = () => settings.get('autoUpdate') && checkUpdate();
+  setTimeout(auto, 8000);
+  setInterval(auto, 6 * 3600 * 1000);
 });
 app.on('will-quit', () => { if (paths.isWin) try { require('./src/hook').stop(); } catch { /* closing */ } });

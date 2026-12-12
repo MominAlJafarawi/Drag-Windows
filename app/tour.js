@@ -22,7 +22,7 @@ boot().then(async () => {
     { title: T('جرّب: Shift', 'Try: Shift'), lines: [T('١. افتح صورة التجربة.', '1. Open the sample picture.'), T('٢. اسحبها، وبعدين اضغط Shift.', '2. Drag it, then press Shift.'), T('٣. أفلتها على PNG.', '3. Drop it on PNG.')], ...practice('convert', 'Shift') },
     { title: T('جرّب: Ctrl', 'Try: Ctrl'), lines: [T('اسحب الصورة واضغط Ctrl.', 'Drag the picture and press Ctrl.'), T('أفلتها على «شيل الخلفية».', 'Drop it on “Remove BG”.')], ...practice('tools', 'Ctrl') },
     { title: T('جرّب: Alt', 'Try: Alt'), lines: [T('اسحب الصورة واضغط Alt.', 'Drag the picture and press Alt.'), T('أفلتها على «حطهم بـ Float».', 'Drop it on “Add to Float”.'), T('Float = رف مؤقت لملفاتك.', 'Float = a shelf for your files.')], ...practice('actions', 'Alt') },
-    { title: T('أنا ساكن هون', 'I live here'), lines: [T('تحت، جنب الساعة.', 'Down by the clock.'), T('كبسة يمين: الإعدادات والجولة.', 'Right-click: settings and tour.')],
+    { title: T('أنا ساكن هون', 'I live here'), lines: [T('تحت، جنب الساعة.', 'Down by the clock.'), T('كبسة يمين: الإعدادات والجولة.', 'Right-click: settings and tour.'), T('لما ينزل تحديث، بيطلعلك هون.', 'New updates show up here.')],
       stage: () => [el('div.arrow', null, '↘'), el('div.tray', null, el('span.logo', null, el('img', { src: 'assets/tray.png', alt: 'Drag' })), el('span', null, '14:30'))] },
     { title: T('جاهز ✅', 'Ready'), lines: [T('الملف الأصلي ما بيتغيّر أبداً.', 'Your original file never changes.'), T('النتيجة بتنحفظ جنبه.', 'The result is saved next to it.')], stage: () => [finish()] },
   ];

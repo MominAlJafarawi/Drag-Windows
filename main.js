@@ -198,7 +198,9 @@ function showSettings(tab) {
 function showTour() {
   const area = screen.getPrimaryDisplay().workArea;
   const win = single('tour', { width: 520, height: 660, x: area.x + area.width - 540, y: area.y + Math.max(20, area.height - 690), resizable: false, maximizable: false, alwaysOnTop: true }, {});
-  win.on('closed', () => { settings.set({ tourDone: true }); windows.tour = null; });
+  // Saved when shown, not when closed: a shutdown with the tour open must not bring it back.
+  settings.set({ tourDone: true });
+  win.on('closed', () => { windows.tour = null; });
 }
 function tourEvent(type, value) {
   if (windows.tour && !windows.tour.isDestroyed()) windows.tour.webContents.send('tour', { type, value });
@@ -287,7 +289,7 @@ async function installUpdate() {
 }
 
 function applyLogin() {
-  if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: settings.get('startWithWindows'), args: ['--hidden'] });
+  if (app.isPackaged && process.platform === 'win32') app.setLoginItemSettings({ openAtLogin: settings.get('startWithWindows'), args: ['--hidden'] });
 }
 
 // MARK: calls from the windows
